@@ -14,7 +14,7 @@
 
   let panier = {};
   try { panier = JSON.parse(localStorage.getItem(C.cle) || '{}') || {}; } catch (e) { panier = {}; }
-  Object.keys(panier).forEach(id => { if (!parId[id] || !(panier[id] > 0)) delete panier[id]; });
+  Object.keys(panier).forEach(id => { if (!parId[id] || parId[id].rupture || !(panier[id] > 0)) delete panier[id]; });
 
   let filtre = 'Tout';
   let ficheId = null;
@@ -99,11 +99,11 @@
 
   function carte(p) {
     const a = acompteDe(p);
-    const statut = p.precommande ? 'Précommande' : 'Disponible';
+    const statut = p.rupture ? 'Rupture de stock' : p.precommande ? 'Précommande' : 'Disponible';
     return `<article class="carte">
   <a class="carte-photo" href="#${p.id}" data-fiche="${p.id}" aria-label="Voir la fiche ${esc(p.nom)}">
     <img loading="lazy" src="${esc(p.images[0])}" alt="${esc(p.nom)}" style="object-position:${p.cadrage || '50% 50%'}">
-    <span class="carte-etiquettes"><span class="b-statut ${p.precommande ? 'pre' : 'dispo'}">${statut}</span>${p.badge ? `<span class="carte-badge">${esc(p.badge)}</span>` : ''}</span>
+    <span class="carte-etiquettes"><span class="b-statut ${p.rupture ? 'rupture' : p.precommande ? 'pre' : 'dispo'}">${statut}</span>${p.badge ? `<span class="carte-badge">${esc(p.badge)}</span>` : ''}</span>
     <span class="carte-voir">Voir la fiche</span>
   </a>
   <div class="carte-info">
@@ -114,7 +114,7 @@
     ${p.precommande
       ? `<p class="carte-paiement"><span>Acompte ${pctDe(p)} <b>${fmt(a)}</b></span><span>Solde à la livraison <b>${fmt(p.prix - a)}</b></span></p>`
       : `<p class="carte-paiement"><span>Payé à la livraison</span></p>`}
-    <button class="carte-ajout" type="button" data-ajout="${p.id}">${p.precommande ? 'Précommander' : 'Ajouter au panier'} <span aria-hidden="true">+</span></button>
+    ${p.rupture ? '<button class="carte-ajout" type="button" disabled>Rupture de stock</button>' : `<button class="carte-ajout" type="button" data-ajout="${p.id}">${p.precommande ? 'Précommander' : 'Ajouter au panier'} <span aria-hidden="true">+</span></button>`}
   </div>
 </article>`;
   }
@@ -178,6 +178,7 @@
   }
 
   function ajouter(id, q = 1) {
+    if (!parId[id] || parId[id].rupture) return;
     panier[id] = (panier[id] || 0) + q;
     sauver();
     basculerPanier(true);
@@ -223,8 +224,10 @@
     $('#fiche-defile').scrollLeft = 0;
     $('#fiche-points').innerHTML = p.images.length > 1 ? p.images.map((_, i) => `<button type="button" data-photo="${i}" aria-label="Photo ${i + 1}"${i ? '' : ' class="on"'}></button>`).join('') : '';
     const st = $('#fiche-statut');
-    st.textContent = p.precommande ? 'Précommande' : 'Disponible';
-    st.className = 'b-statut ' + (p.precommande ? 'pre' : 'dispo');
+    st.textContent = p.rupture ? 'Rupture de stock' : p.precommande ? 'Précommande' : 'Disponible';
+    st.className = 'b-statut ' + (p.rupture ? 'rupture' : p.precommande ? 'pre' : 'dispo');
+    $('#fiche-ajout').disabled = !!p.rupture;
+    $('.fiche-actions .qte').hidden = !!p.rupture;
     $('#fiche-sur').textContent = p.surtitre || '';
     $('#fiche-sur').hidden = !p.surtitre;
     $('#fiche-nom').textContent = p.nom;
@@ -232,14 +235,16 @@
     $('#fiche-paiement').innerHTML = `<div class="fort"><dt>Prix</dt><dd>${fmt(p.prix)}</dd></div>` + (p.precommande
       ? `<div><dt>Acompte à la commande (${pctDe(p)})</dt><dd>${fmt(a)}</dd></div><div><dt>Solde à la livraison</dt><dd>${fmt(p.prix - a)}</dd></div>`
       : `<div><dt>Paiement</dt><dd>À la livraison</dd></div>`);
-    $('#fiche-note').textContent = p.precommande
+    $('#fiche-note').textContent = p.rupture
+      ? 'Cette pièce est en rupture de stock pour le moment. Écrivez nous sur WhatsApp pour connaître son retour.'
+      : p.precommande
       ? 'Pièce en précommande, paiement en deux fois. Le délai vous est communiqué lors de la confirmation sur WhatsApp.'
       : 'Pièce disponible. Vous réglez la totalité à la livraison.';
     $('#fiche-desc').innerHTML = String(p.description || '').split(/\n\s*\n/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
     $('#fiche-details').innerHTML = (p.details || []).map(([k, v]) => `<li><span>${esc(k)}</span><span>${esc(v)}</span></li>`).join('');
     $('#fiche-details').hidden = !(p.details || []).length;
     $('#fiche-qte').textContent = '1';
-    $('#fiche-ajout').innerHTML = `${p.precommande ? 'Précommander' : 'Ajouter au panier'} <span aria-hidden="true">+</span>`;
+    $('#fiche-ajout').innerHTML = p.rupture ? 'Rupture de stock' : `${p.precommande ? 'Précommander' : 'Ajouter au panier'} <span aria-hidden="true">+</span>`;
     $('#fiche-contenu').scrollTop = 0;
     $('.fiche-texte').scrollTop = 0;
     if (!etat.fiche) ouvrirModale(fiche, 'fiche');

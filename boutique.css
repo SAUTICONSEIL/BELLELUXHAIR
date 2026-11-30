@@ -197,3 +197,9 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 .bande-piste,.bulle-wa:before{animation:none}
 .carte-photo img,.panier,.fiche-boite,.commande-boite,.b-voile,.fiche-fond{transition:none}
 }
+
+.b-statut.rupture{background:#5b5b5b;color:#fff}
+.carte-ajout:disabled,.b-btn:disabled{background:#d9d4ce!important;border-color:#d9d4ce!important;color:#6f6a64!important;cursor:not-allowed}
+.carte:has(.b-statut.rupture) .carte-photo img{filter:grayscale(.6) opacity(.75)}
+.qte[hidden]{display:none!important}
+.fiche-actions:has(.qte[hidden]){grid-template-columns:1fr}
