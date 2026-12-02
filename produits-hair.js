@@ -14,6 +14,19 @@ window.BOUTIQUE = {
   messageContact: 'Bonjour Bellelux Hair, je souhaite avoir des renseignements sur vos perruques en précommande.',
   produits: [
     {
+      id: 'straight-noir-frontal-20',
+      nom: 'Straight Noir HD',
+      surtitre: 'Raw hair Vietnamese · Perruque straight',
+      categorie: 'Longue',
+      images: ['perruques/straight-noir-frontal-20.jpg'],
+      cadrage: '50% 30%',
+      prix: 275000,
+      badge: '',
+      resume: 'Longueur 20 · Frontal 13x6 HD hairline',
+      description: 'Noir naturel, lisse et soyeux. Une perruque Raw hair Vietnamese straight en longueur 20, 250 grammes, avec frontal 13x6 HD hairline pour une naissance des cheveux très naturelle.\n\nUne chevelure longue, lisse et généreuse, pour une allure élégante en toute occasion.',
+      details: [['Type', 'Raw hair Vietnamese'], ['Longueur', '20'], ['Poids', '250 grammes'], ['Finition', 'Frontal 13x6 HD hairline'], ['Couleur', 'Noir naturel']]
+    },
+    {
       id: 'sdd-caramel-ombre-22',
       nom: 'SDD Caramel Ombré',
       surtitre: 'Raw hair Vietnamese · Perruque couleur SDD',
